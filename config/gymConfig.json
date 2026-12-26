@@ -1,0 +1,68 @@
+{
+  "appName": "FitPulse",
+  "appSlug": "fitpulse-gym",
+  "gymName": "Pulse Fitness Club",
+  "botName": "FitBot",
+  "tagline": "Train stronger every day",
+  "primaryBranch": "Indiranagar 100ft Rd",
+  "city": "Bengaluru",
+  "supportPhone": "+91 98765 43210",
+  "supportEmail": "hello@pulsefitness.example",
+  "qrPrefix": "GYM_CHECKIN",
+  "defaultMembership": {
+    "planName": "Cult-Style Elite Pass",
+    "tier": "Unlimited Access",
+    "memberName": "Alex Rivera",
+    "memberId": "PF-2026-0418",
+    "validTill": "31 Dec 2027"
+  },
+  "defaultGoals": {
+    "dailyCalorieIntake": 2100,
+    "dailyCalorieBurn": 650,
+    "dailyProteinGrams": 130,
+    "dailySteps": 6000
+  },
+  "ai": {
+    "provider": "gemini",
+    "model": "gemini-flash-latest"
+  },
+  "brandColors": {
+    "primary": "#0070F0",
+    "primaryDark": "#006BE5",
+    "primarySoft": "#F2F8FF",
+    "primaryPill": "#EBF4FF",
+    "inkDark": "#303437"
+  },
+  "centers": [
+    {
+      "id": "center-main",
+      "name": "Pulse Fitness Main",
+      "address": "100ft Road, Indiranagar",
+      "hours": "06:00 AM – 11:00 PM",
+      "distance": "250 meters",
+      "rating": "5.0",
+      "dayPassPrice": "₹399 / one entrance all day",
+      "amenities": ["Gym", "SPA", "Pool"]
+    },
+    {
+      "id": "center-lotus",
+      "name": "Lotus Wellness Studio",
+      "address": "12th Main, HAL 2nd Stage",
+      "hours": "24/7",
+      "distance": "630 meters",
+      "rating": "5.0",
+      "dayPassPrice": "₹299 / one entrance all day",
+      "amenities": ["Gym", "SPA"]
+    },
+    {
+      "id": "center-arena",
+      "name": "IronWorks Strength Arena",
+      "address": "CMH Road, Ulsoor",
+      "hours": "05:30 AM – 10:30 PM",
+      "distance": "1.1 km",
+      "rating": "4.9",
+      "dayPassPrice": "₹449 / one entrance all day",
+      "amenities": ["Gym", "Pool"]
+    }
+  ]
+}

@@ -3,10 +3,29 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo-google-fonts/dm-sans": "^0.4.2",
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.5",
+    "expo-apple-authentication": "~58.0.3",
+    "expo-auth-session": "~58.0.21",
+    "expo-camera": "~58.0.15",
+    "expo-crypto": "~58.0.9",
+    "expo-device": "~58.0.5",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-image": "~58.0.19",
+    "expo-image-picker": "~58.0.10",
+    "expo-notifications": "~58.1.12",
+    "expo-secure-store": "~58.0.4",
     "expo-status-bar": "~58.0.6",
+    "expo-web-browser": "~58.1.0",
     "react": "19.3.0",
-    "react-native": "0.88.2"
+    "react-native": "0.88.2",
+    "react-native-qrcode-svg": "^6.3.59",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
@@ -16,7 +35,12 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "build:android:apk": "npx eas-cli@latest build --platform android --profile preview",
+    "build:android:aab": "npx eas-cli@latest build --platform android --profile production",
+    "build:ios:sim": "npx eas-cli@latest build --platform ios --profile ios-simulator",
+    "build:ios:device": "npx eas-cli@latest build --platform ios --profile preview",
+    "build:ios:store": "npx eas-cli@latest build --platform ios --profile production"
   },
   "private": true
 }
