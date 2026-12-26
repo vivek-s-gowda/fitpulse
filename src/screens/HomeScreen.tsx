@@ -38,6 +38,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     bookedClassIds,
     hasCheckedInToday,
     streakCount,
+    sessionRemainingSec,
     attendance,
     todayIntakeKcal,
     dailyIntakeGoal,
@@ -170,12 +171,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <Text style={[styles.attendanceSub, { color: colors.inkMuted }]}>
               {!user
                 ? 'Account required for QR attendance'
-                : hasCheckedInToday && latestAttendance
-                  ? `${new Date(latestAttendance.markedAtIso).toLocaleTimeString('en-US', {
-                      hour: 'numeric',
-                      minute: '2-digit',
-                    })} · ${streakCount}-day streak`
-                  : `${streakCount}-day streak · ${attendance.length} total visits`}
+                : sessionRemainingSec > 0
+                  ? `Session active · ${String(Math.floor(sessionRemainingSec / 60)).padStart(2, '0')}:${String(sessionRemainingSec % 60).padStart(2, '0')} left`
+                  : hasCheckedInToday && latestAttendance
+                    ? `${new Date(latestAttendance.markedAtIso).toLocaleTimeString('en-US', {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                      })} · ${streakCount}-day streak`
+                    : `${streakCount}-day streak · ${attendance.length} total visits`}
             </Text>
           </View>
         </View>
@@ -209,6 +212,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </Text>
         </Pressable>
       </View>
+
+      {sessionRemainingSec > 0 && (
+        <Pressable
+          onPress={onOpenWorkoutTimer}
+          style={({ pressed }) => [
+            styles.sessionTimerCard,
+            {
+              backgroundColor: colors.greenSoft,
+              borderColor: colors.greenDark,
+            },
+            pressed && { opacity: 0.9 },
+          ]}
+        >
+          <View style={{ gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="timer" size={16} color={colors.greenDark} />
+              <Text style={[styles.sessionTimerLabel, { color: colors.greenDark }]}>
+                1-HOUR WORKOUT SESSION
+              </Text>
+            </View>
+            <Text style={[styles.sessionTimerDigits, { color: colors.inkStrong }]}>
+              {String(Math.floor(sessionRemainingSec / 60)).padStart(2, '0')}:
+              {String(sessionRemainingSec % 60).padStart(2, '0')}
+            </Text>
+          </View>
+          <View style={[styles.sessionTimerPill, { backgroundColor: colors.greenDark }]}>
+            <Text style={styles.sessionTimerPillText}>Open Timer</Text>
+            <Ionicons name="chevron-forward" size={14} color="#FFFFFF" />
+          </View>
+        </Pressable>
+      )}
 
       {/* Today's AI Meals & Targeted Burn Mini-Card */}
       <Pressable
@@ -505,6 +539,39 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     padding: 14,
     borderWidth: 1,
+  },
+  sessionTimerCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderRadius: radii.card,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    borderWidth: 1.5,
+  },
+  sessionTimerLabel: {
+    fontFamily: fonts.bold,
+    fontSize: 11,
+    letterSpacing: 0.8,
+  },
+  sessionTimerDigits: {
+    fontFamily: fonts.bold,
+    fontSize: 36,
+    lineHeight: 42,
+    fontVariant: ['tabular-nums'],
+  },
+  sessionTimerPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: radii.pill,
+  },
+  sessionTimerPillText: {
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    color: '#FFFFFF',
   },
   attendanceLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   attendanceIconWrap: {

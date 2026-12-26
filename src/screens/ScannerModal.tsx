@@ -283,6 +283,12 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({
                   {streakCount}-day active streak
                 </Text>
               </View>
+              <View style={[styles.streakPill, { backgroundColor: colors.primarySoft }]}>
+                <Ionicons name="timer-outline" size={16} color={colors.primary} />
+                <Text style={[styles.streakText, { color: colors.primaryDark }]}>
+                  1-Hour Workout Timer Started (60:00)
+                </Text>
+              </View>
               <Pressable
                 onPress={handleClose}
                 style={[styles.primaryBtn, { backgroundColor: colors.primary }]}

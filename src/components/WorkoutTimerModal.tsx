@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { QUICK_EXERCISES } from '../data/seedData';
@@ -24,13 +25,62 @@ interface WorkoutTimerModalProps {
 
 const PRESET_SECONDS = [30, 60, 90, 120];
 
+const EXERCISE_DEMO_MAP: Record<
+  string,
+  { gif: number; muscles: string; cue: string }
+> = {
+  'Barbell Squat': {
+    gif: require('../../assets/exercises/barbell-squat.gif'),
+    muscles: 'Quads · Glutes · Core',
+    cue: 'Chest up, knees track over toes, drive through mid-foot.',
+  },
+  'Bench Press': {
+    gif: require('../../assets/exercises/bench-press.gif'),
+    muscles: 'Chest · Triceps · Front Delts',
+    cue: 'Shoulder blades pinched, lower bar to mid-chest, press smoothly.',
+  },
+  Deadlift: {
+    gif: require('../../assets/exercises/deadlift.gif'),
+    muscles: 'Hamstrings · Glutes · Back',
+    cue: 'Flat spine, bar close to shins, hinge hips through at lockout.',
+  },
+  'Push-ups': {
+    gif: require('../../assets/exercises/push-ups.gif'),
+    muscles: 'Chest · Shoulders · Core',
+    cue: 'Rigid plank line, elbows ~45° from ribs, full range of motion.',
+  },
+  'Pull-ups': {
+    gif: require('../../assets/exercises/pull-ups.gif'),
+    muscles: 'Lats · Upper Back · Biceps',
+    cue: 'Start from dead hang, pull elbows down toward ribs, chin over bar.',
+  },
+  'Overhead Press': {
+    gif: require('../../assets/exercises/overhead-press.gif'),
+    muscles: 'Shoulders · Triceps · Core',
+    cue: 'Brace glutes & abs, press bar vertically overhead past chin.',
+  },
+  'Kettlebell Swing': {
+    gif: require('../../assets/exercises/kettlebell-swing.gif'),
+    muscles: 'Posterior Chain · Conditioning',
+    cue: 'Explosive hip snap — arms act as ropes, not front-raising.',
+  },
+  'Plank Hold': {
+    gif: require('../../assets/exercises/plank-hold.gif'),
+    muscles: 'Deep Core · Stability',
+    cue: 'Squeeze glutes & brace abs, keep hips level with shoulders.',
+  },
+};
+
 export const WorkoutTimerModal: React.FC<WorkoutTimerModalProps> = ({
   visible,
   onClose,
 }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
-  const { workoutLogs, addWorkoutLog } = useApp();
+  const { workoutLogs, addWorkoutLog, sessionRemainingSec, endWorkoutSession } = useApp();
+
+  const sessionMm = String(Math.floor(sessionRemainingSec / 60)).padStart(2, '0');
+  const sessionSs = String(sessionRemainingSec % 60).padStart(2, '0');
 
   const [selectedExercise, setSelectedExercise] = useState(QUICK_EXERCISES[0]);
   const [sets, setSets] = useState('3');
@@ -87,6 +137,49 @@ export const WorkoutTimerModal: React.FC<WorkoutTimerModalProps> = ({
         </View>
 
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          {sessionRemainingSec > 0 && (
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: colors.greenSoft,
+                  borderColor: colors.greenDark,
+                  borderWidth: 1.5,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                },
+              ]}
+            >
+              <View style={{ gap: 2 }}>
+                <Text style={[styles.sectionLabel, { color: colors.greenDark }]}>
+                  1-Hour Gym Session Active
+                </Text>
+                <Text
+                  style={[
+                    styles.timerDigits,
+                    {
+                      color: colors.inkStrong,
+                      fontSize: 44,
+                      lineHeight: 50,
+                      fontVariant: ['tabular-nums'],
+                    },
+                  ]}
+                >
+                  {sessionMm}:{sessionSs}
+                </Text>
+              </View>
+              <Pressable
+                onPress={endWorkoutSession}
+                style={[styles.presetChip, { backgroundColor: colors.card }]}
+              >
+                <Text style={[styles.presetText, { color: colors.inkPrimary }]}>
+                  End Session
+                </Text>
+              </Pressable>
+            </View>
+          )}
+
           <View style={[styles.timerCard, { backgroundColor: colors.pastelLavender }]}>
             <Text style={[styles.sectionLabel, { color: colors.pastelLavenderText }]}>
               Rest Timer
@@ -188,6 +281,29 @@ export const WorkoutTimerModal: React.FC<WorkoutTimerModalProps> = ({
                 );
               })}
             </ScrollView>
+
+            {EXERCISE_DEMO_MAP[selectedExercise] && (
+              <View
+                style={[
+                  styles.demoCard,
+                  { backgroundColor: colors.primarySoft, borderColor: colors.borderSubtle },
+                ]}
+              >
+                <Image
+                  source={EXERCISE_DEMO_MAP[selectedExercise].gif}
+                  style={styles.demoGif}
+                  contentFit="contain"
+                />
+                <View style={styles.demoMeta}>
+                  <Text style={[styles.demoMuscles, { color: colors.primaryDark }]}>
+                    {EXERCISE_DEMO_MAP[selectedExercise].muscles}
+                  </Text>
+                  <Text style={[styles.demoCue, { color: colors.inkSecondary }]}>
+                    {EXERCISE_DEMO_MAP[selectedExercise].cue}
+                  </Text>
+                </View>
+              </View>
+            )}
 
             <View style={styles.inputRow}>
               {[
@@ -330,6 +446,23 @@ const styles = StyleSheet.create({
   chipScroll: { gap: 8 },
   exChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radii.pill },
   exChipText: { fontSize: 13 },
+  demoCard: {
+    borderRadius: radii.cardSm,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  demoGif: {
+    width: '100%',
+    height: 170,
+    backgroundColor: '#F2F8FF',
+  },
+  demoMeta: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 2,
+  },
+  demoMuscles: { fontFamily: fonts.bold, fontSize: 12 },
+  demoCue: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17 },
   inputRow: { flexDirection: 'row', gap: 10 },
   inputCol: { flex: 1, gap: 6 },
   inputLabel: { fontFamily: fonts.medium, fontSize: 12 },

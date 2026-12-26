@@ -237,6 +237,26 @@ export async function syncScheduledReminders(
   return { scheduledCount: count };
 }
 
+export async function scheduleSessionCompleteNotification(
+  endMs: number,
+  centerName: string,
+): Promise<void> {
+  if (Platform.OS === 'web') return;
+  const granted = await ensureNotificationPermissions();
+  if (!granted) return;
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: '1-Hour Workout Session Complete',
+      body: `Great session at ${centerName}! Remember to log your sets and hydrate.`,
+      sound: true,
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: new Date(endMs),
+    },
+  });
+}
+
 export async function sendInstantLocalNotification(params: {
   title: string;
   body: string;

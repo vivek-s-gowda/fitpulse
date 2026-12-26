@@ -59,6 +59,7 @@ import {
   DEFAULT_NOTIFICATION_SETTINGS,
   NotificationSettings,
   registerExpoPushToken,
+  scheduleSessionCompleteNotification,
   sendInstantLocalNotification,
   syncMembershipExpiryNotifications,
   syncScheduledReminders,
@@ -96,6 +97,7 @@ interface PersistedState {
   themePreference: ThemePreference;
   healthSnapshot: HealthSnapshot | null;
   notificationSettings: NotificationSettings;
+  sessionEndsAtMs?: number | null;
 }
 
 interface AppContextValue {
@@ -120,6 +122,9 @@ interface AppContextValue {
   attendance: AttendanceRecord[];
   hasCheckedInToday: boolean;
   streakCount: number;
+  sessionEndsAtMs: number | null;
+  sessionRemainingSec: number;
+  endWorkoutSession: () => void;
   markAttendance: (params: {
     centerId?: string;
     centerName?: string;
@@ -291,6 +296,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [announcements, setAnnouncements] = useState<TenantAnnouncement[]>([]);
   const [bodyMetrics, setBodyMetrics] = useState<BodyMetricEntry[]>([]);
   const [personalRecords, setPersonalRecords] = useState<PersonalRecordEntry[]>([]);
+  const [sessionEndsAtMs, setSessionEndsAtMs] = useState<number | null>(null);
+  const [sessionRemainingSec, setSessionRemainingSec] = useState(0);
   const [attendance, setAttendance] =
     useState<AttendanceRecord[]>(INITIAL_ATTENDANCE);
   const [workoutLogs, setWorkoutLogs] = useState<WorkoutLogEntry[]>([]);
@@ -356,6 +363,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
               ...parsed.notificationSettings,
             });
           }
+          if (typeof parsed.sessionEndsAtMs === 'number' && parsed.sessionEndsAtMs > Date.now()) {
+            setSessionEndsAtMs(parsed.sessionEndsAtMs);
+            setSessionRemainingSec(
+              Math.max(0, Math.ceil((parsed.sessionEndsAtMs - Date.now()) / 1000)),
+            );
+          }
           if (
             parsed.themePreference === 'system' ||
             parsed.themePreference === 'light' ||
@@ -389,6 +402,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       themePreference,
       healthSnapshot,
       notificationSettings,
+      sessionEndsAtMs,
     };
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(payload)).catch(() => {});
   }, [
@@ -404,7 +418,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     themePreference,
     healthSnapshot,
     notificationSettings,
+    sessionEndsAtMs,
   ]);
+
+  useEffect(() => {
+    if (!sessionEndsAtMs) {
+      setSessionRemainingSec(0);
+      return;
+    }
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((sessionEndsAtMs - Date.now()) / 1000));
+      setSessionRemainingSec(left);
+      if (left <= 0) {
+        setSessionEndsAtMs(null);
+      }
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [sessionEndsAtMs]);
+
+  const endWorkoutSession = useCallback(() => {
+    setSessionEndsAtMs(null);
+    setSessionRemainingSec(0);
+  }, []);
 
   const setGeminiApiKey = useCallback(async (key: string) => {
     const trimmed = key.trim();
@@ -430,6 +467,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     setBodyMetrics([]);
     setPersonalRecords([]);
     setHealthSnapshot(null);
+    setSessionEndsAtMs(null);
+    setSessionRemainingSec(0);
     setMessages(createInitialMessages());
     AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
   }, []);
@@ -789,11 +828,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         return { record, synced: false, error: syncError };
       }
 
+      const endsAt = Date.now() + 3600 * 1000;
+      setSessionEndsAtMs(endsAt);
+      setSessionRemainingSec(3600);
       setAttendance((prev) => [record, ...prev]);
       sendInstantLocalNotification({
         title: `Checked in at ${record.centerName}`,
-        body: 'Your attendance has been verified and saved.',
+        body: 'Your 1-hour workout session timer has started.',
       }).catch(() => {});
+      scheduleSessionCompleteNotification(endsAt, record.centerName).catch(() => {});
       return { record, synced };
     },
     [user, tenantId, remoteBranches, membership, memberProfile],
@@ -1061,6 +1104,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       attendance,
       hasCheckedInToday,
       streakCount,
+      sessionEndsAtMs,
+      sessionRemainingSec,
+      endWorkoutSession,
       markAttendance,
       workoutLogs,
       addWorkoutLog,
@@ -1111,6 +1157,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       attendance,
       hasCheckedInToday,
       streakCount,
+      sessionEndsAtMs,
+      sessionRemainingSec,
+      endWorkoutSession,
       markAttendance,
       workoutLogs,
       addWorkoutLog,
